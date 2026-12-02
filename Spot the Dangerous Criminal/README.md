@@ -21,10 +21,12 @@ Students can click a photograph or press `1`, `2`, `3`; `Enter` advances.
 
 ```
 index.html                 the game — HTML, CSS, and JS in one file
-standalone.html            the same game, 16:9 with the photos embedded (built, gitignored)
+demo.html                  the same game cut to three rounds, for demonstrations
+standalone.html            index.html, 16:9 with the photos embedded (built, gitignored)
+demo-standalone.html       demo.html, same treatment            (built, gitignored)
 MUGSHOT-PROMPT.md          how the photos were normalized, and the prompt to reuse
 tools/pack.py              rebuilds img/faces/ from img/aligned/
-tools/build-standalone.sh  rebuilds standalone.html
+tools/build-standalone.sh  rebuilds either standalone
 tools/rewrites.json        source edits that rebuild needs
 tools/fit.css              16:9 overrides that rebuild needs
 img/                       the 21 original photographs, as collected
@@ -33,9 +35,30 @@ img/faces/                 400×500 JPEGs  (what the game actually loads)
 img/manifest.json          which pNN came from which original, and its group
 ```
 
-`p01`–`p14` are drug convictions, `p15`–`p21` are violent convictions. Each violent face is
-used once per playthrough and the fourteen drug faces fill the other two slots, so no face
-repeats within a run.
+`p01`–`p14` are drug convictions, `p15`–`p21` are violent convictions. Both pools are
+shuffled at the start of a playthrough and dealt out one violent face plus two drug faces per
+round, so no face repeats within a run. The seven-round game therefore uses every violent
+face; a shorter cut uses a random subset of them.
+
+## The three-round demo
+
+`demo.html` is `index.html` with one constant changed — `ROUNDS`, from 7 to 3 — plus the two
+bits of copy that name the number. Everything else is identical: same stylesheet, same
+photographs, same 720 × 450 stage, same keyboard shortcuts, same results chart.
+
+Because the deck is built by shuffling both pools and dealing the first three, the demo is a
+random three of the seven possible comparisons, re-drawn on every load and on every **Play
+again**. Running it twice shows different faces. Chance is 1.0 out of 3 rather than 2.3 out of
+7, and the chart's y-axis shrinks to match.
+
+`index.html` is still the copy worth editing. When you change it, mirror the change into
+`demo.html`; the two should differ only in those few lines, and
+
+```bash
+diff index.html demo.html
+```
+
+is the check.
 
 ## The standalone copy
 
@@ -51,19 +74,26 @@ itself never scrolls at any size, and the photographs take the height that's lef
 than running off the bottom of it. The 45px the stage loses against the embed come out of the
 photographs and the results chart, which drops from 252px to 210px tall.
 
-It is a local file on purpose: `standalone.html` is gitignored, so it never reaches GitHub
-Pages and is never listed in the site directory. The published copy of this activity is
-`index.html` and only `index.html`. Build the standalone on whichever machine needs it.
+They are local files on purpose: the repo gitignores `*standalone.html`, so neither build
+ever reaches GitHub Pages or the site directory. Build them on whichever machine needs them.
 
-Rebuild it after changing `index.html` or any photo:
+Rebuild after changing a page or any photo — no argument means `index.html`:
 
 ```bash
 ./tools/build-standalone.sh
 ```
 
-None of this lives in `index.html` — the build inlines the photographs, adds the 16:9
-stylesheet, and adds the few lines of script that compute the scale. `index.html` stays
-exactly the 720 × 450 embed Top Hat loads, and is the one copy worth editing.
+```bash
+./tools/build-standalone.sh demo.html
+```
+
+The second writes `demo-standalone.html`. It is the same 0.74 MB as the full one: all 21
+photographs have to be embedded even for a three-round cut, because which three rounds come
+up is decided at load time.
+
+None of this lives in the source pages — the build inlines the photographs, adds the 16:9
+stylesheet, and adds the few lines of script that compute the scale. `index.html` and
+`demo.html` stay exactly the 720 × 450 pages a Top Hat iframe loads.
 
 The builder itself is the `build-standalone` skill in `~/.claude/skills/`, shared with the
 other repos; the three files in `tools/` are just this activity's part of it:
